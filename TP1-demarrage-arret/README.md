@@ -31,9 +31,29 @@ sudo fdisk -l /dev/sda | grep -i 'type'
 lsblk -f /dev/sda
 ```
 
-<!-- ![Mode de démarrage](captures/1-1-bios-uefi.png) -->
+![Mode de démarrage et partitions](captures/1-1-bios-uefi.png)
 
-**Q1.** _À compléter_
+Vérification complémentaire :
+
+```bash
+lsblk -o NAME,SIZE,FSTYPE,PARTTYPENAME,MOUNTPOINTS /dev/sda
+findmnt /boot || echo "/boot pas monté séparément"
+```
+
+```
+NAME    SIZE FSTYPE PARTTYPENAME     MOUNTPOINTS
+sda     100G
+├─sda1    1M        BIOS boot
+└─sda2  100G ext4   Linux filesystem /
+/boot pas monté séparément
+```
+
+**Q1. Mode de démarrage, table de partitions et emplacement de /boot**
+
+- **Mode de démarrage : BIOS.** Le répertoire `/sys/firmware/efi` n'existe pas ; le noyau ne le crée que lorsque le système a été lancé par un firmware UEFI.
+- **Table de partitions : GPT** (`Type d'étiquette de disque : gpt`), et non `dos` (MBR).
+- Cette combinaison BIOS + GPT s'explique par la partition **`sda1` de 1 Mo de type « BIOS boot »**, sans système de fichiers (d'où les colonnes vides dans `lsblk -f`). En mode BIOS sur un disque GPT, il n'y a pas d'espace libre après le MBR : GRUB y range donc son deuxième étage (`core.img`).
+- **/boot** n'est pas une partition séparée : c'est un simple répertoire de la racine **`/`**, située sur **`sda2`** (ext4, 100 Go). Le noyau et l'initramfs se trouvent donc dans `/dev/sda2`, sous `/boot`.
 
 ### 1.2 Le noyau et ses paramètres
 
