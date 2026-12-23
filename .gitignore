@@ -1,0 +1,9 @@
+# Fichiers du professeur (sujets, cours) : ne pas publier
+sujets/
+*.pptx
+*.docx
+
+# Divers
+*.swp
+*~
+.DS_Store
